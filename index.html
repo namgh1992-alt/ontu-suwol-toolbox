@@ -3032,7 +3032,7 @@ body.cam-bigon{overflow:hidden}
 .qc-frame{width:100%;height:100%;border:0;background:#fff}
 .qc-load,.qc-fail{margin:auto;color:#fff;text-align:center;display:grid;gap:12px;justify-items:center}
 body.qc-on{overflow:hidden}
-.ca-tg.twin{background:#e8f6ee;color:#1d7a46}
+.ca-ord{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9em;white-space:nowrap}.ca-ord select.inp{width:auto;padding:5px 8px}.ca-tg.twin{background:#e8f6ee;color:#1d7a46}
 .ca-tg.outt{background:#eceff1;color:#455a64}
 .ca-tbl tr.ca-out td{background:#f1f3f5;color:#8a939c}
 .ca-tg.care{background:#fff6d6;color:#9a6b00}
@@ -4622,7 +4622,7 @@ function caResultHTML(g,res){const head=hcCanGrade(g);const st=caResList(g,res);
      ${hasT?`<div class="ca-avg2">${CA_TR.map(([k,l])=>`<span><small>${l}</small><b>${avg(L,k)}</b></span>`).join('')}</div>`:''}
      <ol class="ca-sl">${L.sort((a,b)=>ri(a.room)-ri(b.room)||a.no-b.no).map(stuHTML).join('')}</ol></article>`};
   return `<section class="card ca-res2"><div class="ca-rh"><div><h2>📋 ${esc(g)}학년 새 반 배정 결과</h2><p>${res.locked?'<span class="chip ok">🔒 확정</span>':'<span class="chip">검토 중</span>'} <span class="muted">${esc(res.by||'')} · ${esc(fmtTs(res.at))}</span></p></div><span style="flex:1"></span>
-     <button type="button" class="btn sm" data-act="caHwpx">📄 한글(HWPX) 양식 받기</button><button type="button" class="btn sm" data-act="caXlsx" title="구글 시트에 그대로 불러올 수 있는 엑셀 파일 (특별표시 학생 색 표시)">📊 구글 시트용 엑셀 받기</button><button type="button" class="btn light sm" data-act="caPdf">🖨 PDF 받기</button><button type="button" class="btn light sm" data-act="caCsv" data-v="0">CSV 내려받기 (명단만)</button>${hasT?`<button type="button" class="btn light sm" data-act="caCsv" data-v="1">CSV (성향 점수 포함 · 학년부장)</button>`:''}</div>
+     ${caOrdSel(g)}<button type="button" class="btn sm" data-act="caHwpx">📄 한글(HWPX) 양식 받기</button><button type="button" class="btn sm" data-act="caXlsx" title="구글 시트에 그대로 불러올 수 있는 엑셀 파일 (특별표시 학생 색 표시)">📊 구글 시트용 엑셀 받기</button><button type="button" class="btn light sm" data-act="caPdf">🖨 PDF 받기</button><button type="button" class="btn light sm" data-act="caCsv" data-v="0">CSV 내려받기 (명단만)</button>${hasT?`<button type="button" class="btn light sm" data-act="caCsv" data-v="1">CSV (성향 점수 포함 · 학년부장)</button>`:''}</div>
    <div class="ca-sum"><div><small>전체</small><b>${st.length}<i>명</i></b></div><div><small>새 반</small><b>${K}<i>개</i></b></div><div><small>반당</small><b>${Math.floor(st.length/K)}${st.length%K?'~'+Math.ceil(st.length/K):''}<i>명</i></b></div>
      <div class="${nSame&&okSame<nSame?'bad':''}"><small>🤝 함께 배정</small><b>${okSame}<i>/ ${nSame}</i></b></div><div class="${okApart<nApart?'bad':''}"><small>⛔ 분리 배정</small><b>${okApart}<i>/ ${nApart}</i></b></div></div>
    <div class="ca-legend"><span><b class="ca-tg syn">🤝</b> 같은 반 시너지</span><span><b class="ca-tg apt">⛔</b> 다른 반으로 분리</span><span><b class="ca-tg prb">⚠ 주의</b> 문제행동 5</span><span><b class="ca-tg grp">👥</b> 무리 짓기 5</span><span><b class="ca-tg par">📞</b> 학부모 4 이상</span><span><b class="ca-tg care">💛</b> 배려</span><span class="ca-orgl">원래 반 ${rooms.map(r=>`<span><i class="ca-dot" style="--h:${ri(r.id)}"></i>${esc(caRoomLbl(r))}</span>`).join('')}</span><span class="muted small">학생에 마우스를 올리면 짝 · 분리 대상이 보여요.</span></div>
@@ -4659,10 +4659,15 @@ function caB64u8(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0
 function caMarks(s){let m='';if(s.low)m+='♣';if(s.prob||s.grp)m+='◇';if(s.twin)m+='◎';if(s.care)m+='△';return m}
 const caNote=s=>[caMarks(s),s.out?'전출 예정':''].filter(Boolean).join(' ');
 /* 양식에 넣을 자료: 원래 반별(근거자료) · 새 반별(학급명부) */
+const CA_ORD=[['mf','남→여 (가나다순)'],['fm','여→남 (가나다순)'],['name','남녀 섞어 가나다순']];
+const caOrd=g=>(caCol()['g'+g+'_cfg']||{}).ord||'mf';
+const caOrdSel=g=>`<label class="ca-ord" title="한글 · 엑셀 · PDF 양식의 새 반 번호 순서 (전출 예정 학생은 맨 뒤)">명렬 순서 <select class="inp" data-chg="caOrd">${CA_ORD.map(([v,l])=>`<option value="${v}" ${caOrd(g)===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+CHG.caOrd=async el=>{const g=caGrade();const c=caCol()['g'+g+'_cfg']||{};if(await guard(()=>store.set('classAssign','g'+g+'_cfg',{...c,ord:el.value,at:Date.now()}))){toast('명렬 순서를 바꿨어요: '+(CA_ORD.find(x=>x[0]===el.value)||['',''])[1]+' · 받는 양식에 반영돼요.')}};
 function caFormData(g,res,stx){const st=stx||caResList(g,res);const rooms=roomsOf(g);const ri=rid=>{const i=rooms.findIndex(r=>r.id===rid);return i<0?99:i};const K=res.k;
   const sxo=s=>s.sx==='남'?0:1;
   const cls=[...Array(K)].map(()=>[]);st.forEach(s=>{const c=res.assign[s.key];if(c!=null&&cls[c])cls[c].push(s)});
-  cls.forEach(L=>L.sort((a,b)=>(a.out-b.out)||sxo(a)-sxo(b)||ri(a.room)-ri(b.room)||a.no-b.no));
+  /* 새 반 명렬 순서: 가나다순 · 남→여 · 여→남 (전출 예정은 항상 맨 뒤) */const ord=caOrd(g);const nm=s=>String(s.name||'').trim();const byNm=(a,b)=>(nm(a)&&nm(b)?nm(a).localeCompare(nm(b),'ko'):0)||ri(a.room)-ri(b.room)||a.no-b.no;
+  cls.forEach(L=>L.sort((a,b)=>(a.out-b.out)||(ord==='name'?0:ord==='fm'?sxo(b)-sxo(a):sxo(a)-sxo(b))||byNm(a,b)));
   const orig=rooms.map((r,i)=>{const L=st.filter(s=>s.room===r.id).sort((a,b)=>a.no-b.no);return {no:caRoomNo(r)||i+1,name:caRoomLbl(r),teacher:String(r.teacher||'').trim(),m:L.filter(s=>s.sx==='남'),f:L.filter(s=>s.sx==='여')}}).filter(o=>o.m.length+o.f.length);
   return {g:+g||g,ng:(+g||0)+1,K,cls,orig,newOf:s=>CA_LBL(res.assign[s.key]),roomNo:s=>{const r=rooms.find(x=>x.id===s.room);return r?(caRoomNo(r)||ri(s.room)+1):''},ri}}
 
@@ -4836,7 +4841,7 @@ function caManPage(g){const rooms=roomsOf(g);const head=hcCanGrade(g);const mine
       ${[...Array(K)].map((_,c)=>{const n=L.filter(s=>s.c===c).length;return `<td class="cam-cell cam-m c${c%2}" data-cell="${esc(r.id)}|${c}">${ed&&n?`<span class="cam-bulk" data-bulk="${esc(r.id)}|${c}" title="끌어서 다른 반에 놓으면 이 묶음 ${n}명과 그 반 학생들이 통째로 바뀌어요">⇄ ${n}</span>`:''}${cell(c,'남')}</td><td class="cam-cell cam-f c${c%2}" data-cell="${esc(r.id)}|${c}">${cell(c,'여')}</td>`}).join('')}</tr>`}).join('');
   const tot=(c,sx,ex)=>ms.filter(s=>s.c===c&&s.sx===sx&&(!ex||!s.out)).length;
   const cnt=rooms.map(r=>{const L=ms.filter(s=>s.room===r.id);return `<tr><th class="cam-rl"><b>${esc(g)}-${esc(caRoomNo(r)||caRoomLbl(r))}</b><small>${L.length}명</small></th>${[...Array(K)].map((_,c)=>['남','여'].map(sx=>{const v=L.filter(s=>s.c===c&&s.sx===sx).length;return `<td class="c${c%2} ${sx==='여'?'cam-f':'cam-m'}">${v?`<b class="cam-n ${sx==='남'?'m':'f'}">${v}</b>`:'<i>·</i>'}</td>`}).join('')).join('')}</tr>`}).join('');
-  const dl=complete&&head?`<button type="button" class="btn sm" data-act="caHwpx" data-m="man">📄 한글(HWPX) 양식 받기</button><button type="button" class="btn sm" data-act="caXlsx" data-m="man">📊 구글 시트용 엑셀 받기</button><button type="button" class="btn light sm" data-act="caPdf" data-m="man">🖨 PDF 받기</button>`
+  const dl=complete&&head?`${caOrdSel(g)}<button type="button" class="btn sm" data-act="caHwpx" data-m="man">📄 한글(HWPX) 양식 받기</button><button type="button" class="btn sm" data-act="caXlsx" data-m="man">📊 구글 시트용 엑셀 받기</button><button type="button" class="btn light sm" data-act="caPdf" data-m="man">🖨 PDF 받기</button>`
     :`<span class="chip">${complete?'학년부장이 양식을 받을 수 있어요':`양식 받기: 모든 학생을 배정하면 열려요 (${ms.length-done}명 남음${miss.length?` · 명단 없는 반 ${miss.length}개`:''})`}</span>`;
   return `<div class="pagehead"><div><h1>✋ ${esc(g)}학년 반편성 <small class="muted">${camAdj()?'성향 배정 결과 세부 조정':'직접 배정'}</small></h1><p>우리 반 줄에서 학생 이름을 <b>끌어서</b> 새 반 칸에 놓아요. 이름 위에 놓으면 <b>서로 바뀌고</b>, <b>⇄ 묶음</b>을 끌어 다른 반에 놓으면 <b>통째로 교환</b>돼요. 이름을 누르면 특별표시를 고를 수 있어요.</p></div>
     <div class="row" style="gap:8px"><button type="button" class="btn ghost sm" data-act="caMode" data-v="${camAdj()?'trait':''}">${camAdj()?'← 성향 배정 결과':'← 배정 방식'}</button></div></div>
